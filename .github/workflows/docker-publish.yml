@@ -10,7 +10,13 @@ on:
       - master
 
 env:
-  DOCKER_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/nyx-jasper-creator
+  # Dependabot pull requests run without repository secrets, so this was
+  # "/nyx-jasper-creator" and docker/build-push-action failed on
+  # `invalid reference format` before building anything: every dependency pull
+  # request carried a red check that said nothing about the change. The fallback
+  # keeps a valid name; the push itself is already gated on a non-pull-request
+  # event below, so nothing is published from a PR.
+  DOCKER_IMAGE: ${{ secrets.DOCKERHUB_USERNAME || 'snuids' }}/nyx-jasper-creator
 
 jobs:
   build-and-push:
