@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 6.20.6  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Blank_A4" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="f981956e-16d4-4bb4-a7c0-dc9dd5f66c87">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter"/>
+	<queryString language="JSON">
+		<![CDATA[records]]>
+	</queryString>
+	<field name="count" class="java.lang.Integer">
+		<property name="net.sf.jasperreports.json.field.expression" value="count"/>
+		<fieldDescription><![CDATA[count]]></fieldDescription>
+	</field>
+	<field name="time_bucket" class="java.lang.String">
+		<property name="net.sf.jasperreports.json.field.expression" value="time_bucket"/>
+		<fieldDescription><![CDATA[time_bucket]]></fieldDescription>
+	</field>
+	<field name="user" class="java.lang.String">
+		<property name="net.sf.jasperreports.json.field.expression" value="user"/>
+		<fieldDescription><![CDATA[user]]></fieldDescription>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="79" splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band height="35" splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="37" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="0" width="100" height="30" uuid="d2c436b0-c4c2-4467-9cad-869db1646ef3">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="529cd16e-897a-4f53-84e9-f7fb9883efde"/>
+				</reportElement>
+				<text><![CDATA[user]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="110" y="0" width="100" height="30" uuid="87cca634-7e56-4a15-9891-716a2f676043">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="b13242ac-a099-4293-914a-b9aa26a146fb"/>
+				</reportElement>
+				<text><![CDATA[time_bucket]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="0" width="100" height="20" uuid="7835c56e-f99c-4e4a-be78-d97c537df9f9">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="529cd16e-897a-4f53-84e9-f7fb9883efde"/>
+				</reportElement>
+				<textFieldExpression><![CDATA[$F{user}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="110" y="0" width="100" height="20" uuid="a7265694-eb7d-45a7-a8a2-04730dae00cd">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="b13242ac-a099-4293-914a-b9aa26a146fb"/>
+				</reportElement>
+				<textFieldExpression><![CDATA[$F{time_bucket}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="45" splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="54" splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band height="42" splitType="Stretch"/>
+	</summary>
+</jasperReport>

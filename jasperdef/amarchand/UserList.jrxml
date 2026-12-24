@@ -1,0 +1,92 @@
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.0  -->
+<jasperReport name="UserList" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="2295ac4c-387a-4427-ae50-244cc2303dfa">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter (3)"/>
+	<query language="json"><![CDATA[]]></query>
+	<field name="login" class="java.lang.String">
+		<description><![CDATA[login]]></description>
+		<property name="net.sf.jasperreports.json.field.expression" value="login"/>
+	</field>
+	<field name="firstname" class="java.lang.String">
+		<description><![CDATA[firstname]]></description>
+		<property name="net.sf.jasperreports.json.field.expression" value="firstname"/>
+	</field>
+	<field name="lastname" class="java.lang.String">
+		<description><![CDATA[lastname]]></description>
+		<property name="net.sf.jasperreports.json.field.expression" value="lastname"/>
+	</field>
+	<field name="phone" class="java.lang.String">
+		<description><![CDATA[phone]]></description>
+		<property name="net.sf.jasperreports.json.field.expression" value="phone"/>
+	</field>
+	<variable name="login1" calculation="Count" class="java.lang.Integer">
+		<expression><![CDATA[$F{login}]]></expression>
+	</variable>
+	<background splitType="Stretch"/>
+	<title height="79" splitType="Stretch">
+		<element kind="staticText" uuid="a2878d10-abdd-4aea-8983-568334bb2402" x="190" y="10" width="160" height="50" fontSize="24.0" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[NYX USERS]]></text>
+			<box padding="0">
+				<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+			</box>
+		</element>
+	</title>
+	<pageHeader height="1" splitType="Stretch"/>
+	<columnHeader height="21" splitType="Stretch">
+		<element kind="staticText" uuid="0eabaefb-7045-4dd7-9cb4-97fa77ee1b4e" x="0" y="0" width="100" height="20" bold="true">
+			<text><![CDATA[Login]]></text>
+			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="eb666a79-e120-4aca-bfd3-3c8cbb44a4a9"/>
+		</element>
+		<element kind="staticText" uuid="f4d3b1b3-2018-414c-83ff-4c2448165ae5" x="120" y="0" width="100" height="20" bold="true">
+			<text><![CDATA[Firstname]]></text>
+			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="de4795a1-ab1e-4daa-9281-93e3ed6cbf62"/>
+		</element>
+		<element kind="staticText" uuid="4c385095-8afe-42c9-aad9-3cf2be927c1d" x="250" y="0" width="100" height="20" bold="true">
+			<text><![CDATA[Lastname]]></text>
+			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="5793ff77-89fd-49b0-8418-0fd1db373bc7"/>
+		</element>
+		<element kind="staticText" uuid="b7b43dec-4056-4e20-bf56-c1ecf7a51189" x="400" y="0" width="100" height="20" bold="true">
+			<text><![CDATA[Phone]]></text>
+			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="55f0c09c-fa3c-4b77-ad5e-cda42b180dab"/>
+		</element>
+		<element kind="line" uuid="4e88a875-fd2c-4c2f-bb8e-b5465c3222fd" x="0" y="20" width="550" height="1"/>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<element kind="textField" uuid="a6b287a8-5254-49f6-9f9a-9511652aea82" x="0" y="0" width="100" height="20">
+				<expression><![CDATA[$F{login}]]></expression>
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="eb666a79-e120-4aca-bfd3-3c8cbb44a4a9"/>
+			</element>
+			<element kind="textField" uuid="5e6908ea-ce72-4f29-9568-a324ac10e5c2" x="120" y="0" width="100" height="20">
+				<expression><![CDATA[$F{firstname}]]></expression>
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="de4795a1-ab1e-4daa-9281-93e3ed6cbf62"/>
+			</element>
+			<element kind="textField" uuid="980c361d-a383-488f-8abd-988a98de78d9" x="250" y="0" width="100" height="20">
+				<expression><![CDATA[$F{lastname}]]></expression>
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="5793ff77-89fd-49b0-8418-0fd1db373bc7"/>
+			</element>
+			<element kind="textField" uuid="757329b7-b7c6-4571-a470-be875dcec4fb" x="400" y="0" width="100" height="20">
+				<expression><![CDATA[$F{phone}]]></expression>
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="55f0c09c-fa3c-4b77-ad5e-cda42b180dab"/>
+			</element>
+		</band>
+	</detail>
+	<columnFooter splitType="Stretch"/>
+	<pageFooter height="50" splitType="Stretch">
+		<element kind="textField" uuid="03d6a2c7-3f71-432a-93df-78820fce0e42" x="170" y="0" width="100" height="30" hTextAlign="Right">
+			<expression><![CDATA["Page " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+		<element kind="textField" uuid="565a528a-80e0-41be-b189-d6089ce07770" x="270" y="0" width="100" height="30" evaluationTime="Report" hTextAlign="Left">
+			<expression><![CDATA[" of " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</pageFooter>
+	<summary height="28" splitType="Stretch">
+		<element kind="textField" uuid="30dc093c-3e0d-4a3a-a973-7e4b2eb17d61" x="0" y="8" width="200" height="20" linkType="None" linkTarget="Self" bold="true">
+			<expression><![CDATA["Total:"+$V{login1}]]></expression>
+		</element>
+		<element kind="line" uuid="ef71140f-029d-4c29-a1c9-d365f606e714" x="0" y="0" width="550" height="1"/>
+	</summary>
+</jasperReport>

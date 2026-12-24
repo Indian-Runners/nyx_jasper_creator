@@ -1,0 +1,90 @@
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.0  -->
+<jasperReport name="TestPostGres" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="com.nyx.jasper.CarsReportScriptlet" uuid="c088ea7d-5155-4e56-aeca-ca60cf2483b9">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="TestPostGres"/>
+	<parameter name="param1" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String"/>
+	<query language="SQL"><![CDATA[select * from cars]]></query>
+	<field name="brand" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="brand"/>
+		<property name="com.jaspersoft.studio.field.label" value="brand"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="cars"/>
+	</field>
+	<field name="model" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="model"/>
+		<property name="com.jaspersoft.studio.field.label" value="model"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="cars"/>
+	</field>
+	<field name="year" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="year"/>
+		<property name="com.jaspersoft.studio.field.label" value="year"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="cars"/>
+	</field>
+	<background splitType="Stretch"/>
+	<title height="79" splitType="Stretch">
+		<element kind="staticText" uuid="0a4feb4e-1a13-478d-8595-4999495d4b42" x="190" y="10" width="160" height="50" fontSize="24.0" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[POSTGRES]]></text>
+			<box padding="0">
+				<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+			</box>
+		</element>
+	</title>
+	<pageHeader height="30" splitType="Stretch">
+		<element kind="textField" uuid="86130135-3db8-4945-b881-eccabfe9a942" x="110" y="0" width="100" height="20">
+			<expression><![CDATA[$P{param1}]]></expression>
+		</element>
+		<element kind="staticText" uuid="c5ab4c6f-1814-4738-b4ac-525c436ee605" x="0" y="0" width="100" height="20" fontSize="11.0" bold="true">
+			<text><![CDATA[Parmeter]]></text>
+			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="5705b84f-e74a-4a5f-aaaf-ec6cfbe2c5a7"/>
+		</element>
+	</pageHeader>
+	<columnHeader height="30" splitType="Stretch">
+		<element kind="staticText" uuid="690296ee-69e5-41ef-a9f4-ce96efac3efb" x="0" y="0" width="185" height="30" fontSize="16.0" bold="true">
+			<text><![CDATA[Brand]]></text>
+			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="ca612324-9d42-4a27-b9d4-d90e89cd8188"/>
+		</element>
+		<element kind="staticText" uuid="58cdaa81-fefb-44e1-b380-d778e000f5bf" x="185" y="0" width="95" height="30" fontSize="16.0" bold="true">
+			<text><![CDATA[Model]]></text>
+			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="5705b84f-e74a-4a5f-aaaf-ec6cfbe2c5a7"/>
+		</element>
+		<element kind="staticText" uuid="e67e3ac2-7a15-4b6a-8808-f50c7dfb3647" x="280" y="0" width="120" height="30" fontSize="16.0" bold="true">
+			<text><![CDATA[Year]]></text>
+			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="2ba63863-b6dc-4c8e-b210-8581067b99ac"/>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="50" splitType="Stretch">
+			<element kind="textField" uuid="7f824b4f-a3a4-4a2d-8c2d-36670b6c348e" x="0" y="0" width="185" height="30">
+				<expression><![CDATA[$F{brand}]]></expression>
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="ca612324-9d42-4a27-b9d4-d90e89cd8188"/>
+			</element>
+			<element kind="textField" uuid="888b4fc9-3f42-4da0-9f6f-21d7d75dc2d3" x="185" y="0" width="95" height="30">
+				<expression><![CDATA[$F{model}]]></expression>
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="5705b84f-e74a-4a5f-aaaf-ec6cfbe2c5a7"/>
+			</element>
+			<element kind="textField" uuid="b1433784-ad92-43d5-875b-d254e65517e9" x="280" y="0" width="120" height="30">
+				<expression><![CDATA[$F{year}]]></expression>
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="2ba63863-b6dc-4c8e-b210-8581067b99ac"/>
+			</element>
+			<element kind="component" uuid="c1dc4ba8-d882-4418-a032-a4f8a8217540" x="400" y="1" width="160" height="49">
+				<component kind="barcode4j:QRCode">
+					<codeExpression><![CDATA[$F{brand}+$F{model}]]></codeExpression>
+				</component>
+			</element>
+		</band>
+	</detail>
+	<columnFooter height="45" splitType="Stretch"/>
+	<pageFooter splitType="Stretch"/>
+	<summary height="220" splitType="Stretch">
+		<element kind="subreport" uuid="d6d3c2e2-93b8-42e4-a0d9-4d44d8335d6c" x="0" y="40" width="550" height="180">
+			<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+			<expression><![CDATA[$P{SUBREPORT_DIR} + "SubReport.jasper"]]></expression>
+		</element>
+		<element kind="staticText" uuid="185563d9-198f-47bc-a2ab-bfc093781a6f" x="20" y="0" width="300" height="30">
+			<text><![CDATA[SUB REPORT]]></text>
+		</element>
+	</summary>
+</jasperReport>

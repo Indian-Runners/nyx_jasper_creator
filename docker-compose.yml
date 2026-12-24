@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  nyx-jasper-creator:
+    build: .
+    container_name: nyx-jasper-creator
+    ports:
+      - "8080:8080"
+    environment:
+      - ACTIVEMQ_BROKER_URL=tcp://energy.marmar.ovh:61616
+      - ACTIVEMQ_USERNAME=admin
+      - ACTIVEMQ_PASSWORD=admin
+      - ACTIVEMQ_QUEUE_NAME=nyx.jasper.queue
+      - ACTIVEMQ_UPLOAD_QUEUE_NAME=JASPER_UPLOAD
+      - ACTIVEMQ_STATUS_TOPIC=RPN_MODULE_INFO
+      - STATUS_INTERVAL_SECONDS=5
+      - MODULE_NAME=NYX_Jasper_Creator
+      - MODULE_VERSION=1.0.0
+      - JASPER_OUTPUT_DIRECTORY=reports
+      - REST_API_ENABLED=true
+      - REST_API_PORT=8080
+    volumes:
+      # Mount volumes for reports and templates
+      - ./reports:/app/reports
+      - ./jasperdef:/app/jasperdef
+    restart: unless-stopped
+    # Use env_file to load from .env if you prefer
+    # env_file:
+    #   - .env

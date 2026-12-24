@@ -1,0 +1,55 @@
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.0  -->
+<jasperReport name="UserUsage" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="f12b1bb6-7908-4a44-a90f-6512b4b9bf98">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="UserUsage"/>
+	<query language="sql"><![CDATA[]]></query>
+	<field name="time_bucket" class="java.lang.String">
+		<description><![CDATA[time_bucket]]></description>
+		<property name="net.sf.jasperreports.json.field.expression" value="time_bucket"/>
+	</field>
+	<field name="user" class="java.lang.String">
+		<description><![CDATA[user]]></description>
+		<property name="net.sf.jasperreports.json.field.expression" value="user"/>
+	</field>
+	<field name="count" class="java.lang.Integer">
+		<description><![CDATA[count]]></description>
+		<property name="net.sf.jasperreports.json.field.expression" value="count"/>
+	</field>
+	<variable name="Variable_1" class="java.util.Date">
+		<expression><![CDATA[new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").parse($F{time_bucket})]]></expression>
+	</variable>
+	<background splitType="Stretch"/>
+	<title height="79" splitType="Stretch"/>
+	<pageHeader height="35" splitType="Stretch"/>
+	<columnHeader height="61" splitType="Stretch"/>
+	<detail>
+		<band splitType="Stretch"/>
+	</detail>
+	<columnFooter height="45" splitType="Stretch"/>
+	<pageFooter height="18" splitType="Stretch"/>
+	<summary height="327" splitType="Stretch">
+		<element kind="chart" chartType="timeSeries" uuid="5c6bfba2-a036-47da-bac2-cc58f5bdf94d" x="0" y="200" width="550" height="127" evaluationTime="Report" linkType="None" linkTarget="Self">
+			<dataset kind="timeSeries" timePeriod="Minute">
+				<series>
+					<seriesExpression><![CDATA[$F{user}]]></seriesExpression>
+					<timePeriodExpression><![CDATA[$V{Variable_1}]]></timePeriodExpression>
+					<valueExpression><![CDATA[$F{count}]]></valueExpression>
+					<labelExpression><![CDATA[$F{user}]]></labelExpression>
+				</series>
+			</dataset>
+			<plot showShapes="false" valueAxisLineColor="#000000" timeAxisLineColor="#000000" valueAxisTickLabelColor="#000000" timeAxisTickLabelColor="#000000" timeAxisLabelColor="#000000" valueAxisLabelColor="#000000"/>
+		</element>
+		<element kind="chart" chartType="stackedBar" uuid="b113b8e5-3dae-4ca0-9df9-377f2a013469" x="0" y="0" width="545" height="180" evaluationTime="Report">
+			<dataset kind="category">
+				<series>
+					<seriesExpression><![CDATA[$F{user}]]></seriesExpression>
+					<categoryExpression><![CDATA[$F{time_bucket}]]></categoryExpression>
+					<valueExpression><![CDATA[$F{count}]]></valueExpression>
+					<labelExpression><![CDATA[$F{user}]]></labelExpression>
+				</series>
+			</dataset>
+			<plot categoryAxisLabelColor="#000000" categoryAxisTickLabelColor="#000000" categoryAxisLineColor="#000000" valueAxisLabelColor="#000000" valueAxisTickLabelColor="#000000" valueAxisLineColor="#000000">
+				<itemLabel/>
+			</plot>
+		</element>
+	</summary>
+</jasperReport>

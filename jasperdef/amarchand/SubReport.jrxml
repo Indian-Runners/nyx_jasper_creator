@@ -1,0 +1,42 @@
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.0  -->
+<jasperReport name="SubReport" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="2df6b4e9-2678-430d-be4d-ec36d1fd18f3">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="TestPostGres"/>
+	<query language="SQL"><![CDATA[select * from cars]]></query>
+	<field name="brand" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="brand"/>
+		<property name="com.jaspersoft.studio.field.label" value="brand"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="cars"/>
+	</field>
+	<field name="model" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="model"/>
+		<property name="com.jaspersoft.studio.field.label" value="model"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="cars"/>
+	</field>
+	<field name="year" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="year"/>
+		<property name="com.jaspersoft.studio.field.label" value="year"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="cars"/>
+	</field>
+	<variable name="brand1" calculation="Count" class="java.lang.Integer">
+		<expression><![CDATA[$F{brand}]]></expression>
+	</variable>
+	<background splitType="Stretch"/>
+	<title height="53" splitType="Stretch">
+		<element kind="textField" uuid="e37e6244-9cac-407a-8f95-9cf5ed88a226" x="20" y="11" width="310" height="30">
+			<expression><![CDATA["TATATATATATATATATText Field"]]></expression>
+		</element>
+	</title>
+	<pageHeader splitType="Stretch"/>
+	<columnHeader splitType="Stretch"/>
+	<detail>
+		<band splitType="Stretch"/>
+	</detail>
+	<columnFooter splitType="Stretch"/>
+	<pageFooter splitType="Stretch"/>
+	<summary height="264" splitType="Stretch">
+		<element kind="textField" uuid="64501c9a-c6fc-4671-9217-0c2570b43bd9" x="20" y="0" width="390" height="80">
+			<expression><![CDATA["TOTAL"+$V{brand1}]]></expression>
+		</element>
+	</summary>
+</jasperReport>

@@ -1,0 +1,295 @@
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.0  -->
+<jasperReport name="TestPostGresGauge" language="java"
+              pageWidth="595" pageHeight="842"
+              columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+              scriptletClass="com.nyx.jasper.YearGaugeScriptlet"
+              uuid="a56f7def-f545-4f71-892e-24d862deda07">
+
+    <property name="com.jaspersoft.studio.data.defaultdataadapter" value="TestPostGres"/>
+
+    <!-- ── Connection parameters (filled by the Java generator) ── -->
+    <parameter name="SUBREPORT_DIR" class="java.lang.String"/>
+
+    <!-- ── Gauge range – override at runtime or leave defaults ── -->
+    <parameter name="GAUGE_MIN_YEAR" class="java.lang.Double">
+        <defaultValueExpression><![CDATA[1950.0]]></defaultValueExpression>
+    </parameter>
+    <parameter name="GAUGE_MAX_YEAR" class="java.lang.Double">
+        <defaultValueExpression><![CDATA[2030.0]]></defaultValueExpression>
+    </parameter>
+
+    <!-- ── SQL query ── -->
+    <query language="SQL"><![CDATA[select * from cars order by year]]></query>
+
+    <!-- ── Fields ── -->
+    <field name="brand" class="java.lang.String"/>
+    <field name="model" class="java.lang.String"/>
+    <field name="year"  class="java.lang.Integer"/>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TITLE                                                               -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <title height="60" splitType="Stretch">
+        <element kind="staticText" uuid="230012f7-6553-4a01-bfbe-d7f983ff73a2" x="130" y="10" width="300" height="40"
+                 fontSize="22.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+            <text><![CDATA[Cars – Year Gauge]]></text>
+        </element>
+    </title>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- COLUMN HEADER                                                       -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <columnHeader height="25" splitType="Stretch">
+        <element kind="staticText" uuid="785c70e6-e821-4083-b0c3-5f7d0a383aa6" x="0"   y="0" width="130" height="25"
+                 fontSize="12.0" bold="true">
+            <text><![CDATA[Brand]]></text>
+        </element>
+        <element kind="staticText" uuid="80e04b24-e569-4100-8af8-60a66c8f3d7e" x="130" y="0" width="100" height="25"
+                 fontSize="12.0" bold="true">
+            <text><![CDATA[Model]]></text>
+        </element>
+        <element kind="staticText" uuid="7b493703-4825-4dd1-9ce6-e242dde69973" x="230" y="0" width="60"  height="25"
+                 fontSize="12.0" bold="true">
+            <text><![CDATA[Year]]></text>
+        </element>
+        <element kind="staticText" uuid="1d6be4d1-d094-4dd4-a6ed-24dfd4a2ca8c" x="290" y="0" width="100" height="25"
+                 fontSize="12.0" bold="true">
+            <text><![CDATA[Era]]></text>
+        </element>
+        <element kind="staticText" uuid="cd8eacc6-2340-443d-9069-cecbfc8c374c" x="390" y="0" width="160" height="25"
+                 fontSize="12.0" bold="true" hTextAlign="Center">
+            <text><![CDATA[Gauge]]></text>
+        </element>
+    </columnHeader>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- DETAIL  – one row per car, with a meter chart on the right         -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <detail>
+        <band height="130" splitType="Stretch">
+
+            <!-- Brand -->
+            <element kind="textField" uuid="c580e273-41dc-4028-886f-9aeb7c12c365" x="0" y="5" width="130" height="20">
+                <expression><![CDATA[$F{brand}]]></expression>
+            </element>
+
+            <!-- Model -->
+            <element kind="textField" uuid="dda0ae43-168a-4084-ba46-34f6bc92b156" x="130" y="5" width="100" height="20">
+                <expression><![CDATA[$F{model}]]></expression>
+            </element>
+
+            <!-- Year (numeric) -->
+            <element kind="textField" uuid="2add966c-dc0d-4a4a-af4b-fc0af4ba27e9" x="230" y="5" width="60" height="20">
+                <expression><![CDATA[$F{year}]]></expression>
+            </element>
+
+            <!-- Era label – driven by the scriptlet -->
+            <element kind="textField" uuid="4cc959f3-1459-4465-9a41-a08059f606f1" x="290" y="5" width="100" height="20">
+                <expression><![CDATA[((com.nyx.jasper.YearGaugeScriptlet)$P{REPORT_SCRIPTLET}).getEraLabel()]]></expression>
+            </element>
+
+            <!-- ── Meter chart – dial pointing to the car's year ── -->
+            <element kind="chart" chartType="meter"
+                     uuid="16984a41-dbd6-4c3c-b431-1daac0ed82b0"
+                     x="390" y="0" width="165" height="125"
+                     showLegend="false">
+                <dataset kind="value">
+                        <valueExpression><![CDATA[((com.nyx.jasper.YearGaugeScriptlet)$P{REPORT_SCRIPTLET}).getYearValue()]]></valueExpression>
+                </dataset>
+                <plot units="yr" tickInterval="20.0" shape="dial" tickColor="#000000" meterColor="#F0F0F0" needleColor="#000000">
+                        <dataRange>
+                            <lowExpression><![CDATA[((com.nyx.jasper.YearGaugeScriptlet)$P{REPORT_SCRIPTLET}).getMinYear()]]></lowExpression>
+                            <highExpression><![CDATA[((com.nyx.jasper.YearGaugeScriptlet)$P{REPORT_SCRIPTLET}).getMaxYear()]]></highExpression>
+                        </dataRange>
+                        <valueDisplay color="#000000" mask="####"/>
+                        <!-- Red zone: Classic -->
+                        <interval label="Classic" backgroundColor="#CC2200" alpha="0.4">
+                            <dataRange>
+                                <lowExpression><![CDATA[((com.nyx.jasper.YearGaugeScriptlet)$P{REPORT_SCRIPTLET}).getMinYear()]]></lowExpression>
+                                <highExpression><![CDATA[1980.0]]></highExpression>
+                            </dataRange>
+                        </interval>
+                        <!-- Amber zone: Modern -->
+                        <interval label="Modern" backgroundColor="#CC8800" alpha="0.4">
+                            <dataRange>
+                                <lowExpression><![CDATA[1980.0]]></lowExpression>
+                                <highExpression><![CDATA[2000.0]]></highExpression>
+                            </dataRange>
+                        </interval>
+                        <!-- Green zone: Contemporary / Recent -->
+                        <interval label="Recent" backgroundColor="#448800" alpha="0.4">
+                            <dataRange>
+                                <lowExpression><![CDATA[2000.0]]></lowExpression>
+                                <highExpression><![CDATA[((com.nyx.jasper.YearGaugeScriptlet)$P{REPORT_SCRIPTLET}).getMaxYear()]]></highExpression>
+                            </dataRange>
+                        </interval>
+                </plot>
+            </element>
+
+        </band>
+    </detail>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- PAGE FOOTER – page number                                           -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <pageFooter height="20" splitType="Stretch">
+        <element kind="textField" uuid="6ba9d3de-6622-4b6c-b988-1d5d44554245" x="230" y="0" width="100" height="20"
+                 hTextAlign="Center">
+            <expression><![CDATA["Page " + $V{PAGE_NUMBER}]]></expression>
+        </element>
+    </pageFooter>
+
+</jasperReport>
+
+    <property name="com.jaspersoft.studio.data.defaultdataadapter" value="TestPostGres"/>
+
+    <!-- ── Connection parameters (filled by the Java generator) ── -->
+    <parameter name="SUBREPORT_DIR" class="java.lang.String"/>
+
+    <!-- ── Gauge range – override at runtime or leave defaults ── -->
+    <parameter name="GAUGE_MIN_YEAR" class="java.lang.Double">
+        <defaultValueExpression><![CDATA[1950.0]]></defaultValueExpression>
+    </parameter>
+    <parameter name="GAUGE_MAX_YEAR" class="java.lang.Double">
+        <defaultValueExpression><![CDATA[2030.0]]></defaultValueExpression>
+    </parameter>
+
+    <!-- ── SQL query ── -->
+    <query language="SQL"><![CDATA[select * from cars order by year]]></query>
+
+    <!-- ── Fields ── -->
+    <field name="brand" class="java.lang.String"/>
+    <field name="model" class="java.lang.String"/>
+    <field name="year"  class="java.lang.Integer"/>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TITLE                                                               -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <title height="60" splitType="Stretch">
+        <element kind="staticText" uuid="t1" x="130" y="10" width="300" height="40"
+                 fontSize="22.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+            <text><![CDATA[Cars – Year Gauge]]></text>
+        </element>
+    </title>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- COLUMN HEADER                                                       -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <columnHeader height="25" splitType="Stretch">
+        <element kind="staticText" uuid="ch1" x="0"   y="0" width="130" height="25"
+                 fontSize="12.0" bold="true">
+            <text><![CDATA[Brand]]></text>
+        </element>
+        <element kind="staticText" uuid="ch2" x="130" y="0" width="100" height="25"
+                 fontSize="12.0" bold="true">
+            <text><![CDATA[Model]]></text>
+        </element>
+        <element kind="staticText" uuid="ch3" x="230" y="0" width="60"  height="25"
+                 fontSize="12.0" bold="true">
+            <text><![CDATA[Year]]></text>
+        </element>
+        <element kind="staticText" uuid="ch4" x="290" y="0" width="100" height="25"
+                 fontSize="12.0" bold="true">
+            <text><![CDATA[Era]]></text>
+        </element>
+        <element kind="staticText" uuid="ch5" x="390" y="0" width="160" height="25"
+                 fontSize="12.0" bold="true" hTextAlign="Center">
+            <text><![CDATA[Gauge]]></text>
+        </element>
+    </columnHeader>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- DETAIL  – one row per car, with a meter chart on the right         -->
+    <!--                                                                     -->
+    <!-- Dial zones:                                                         -->
+    <!--   Red    GAUGE_MIN_YEAR → 1980  Classic                            -->
+    <!--   Amber  1980           → 2000  Modern                             -->
+    <!--   Green  2000           → GAUGE_MAX_YEAR  Contemporary / Recent    -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <detail>
+        <band height="130" splitType="Stretch">
+
+            <!-- Brand -->
+            <element kind="textField" uuid="d1" x="0" y="5" width="130" height="20">
+                <expression><![CDATA[$F{brand}]]></expression>
+            </element>
+
+            <!-- Model -->
+            <element kind="textField" uuid="d2" x="130" y="5" width="100" height="20">
+                <expression><![CDATA[$F{model}]]></expression>
+            </element>
+
+            <!-- Year (numeric) -->
+            <element kind="textField" uuid="d3" x="230" y="5" width="60" height="20">
+                <expression><![CDATA[$F{year}]]></expression>
+            </element>
+
+            <!-- Era label – colour driven by the scriptlet -->
+            <element kind="textField" uuid="d4" x="290" y="5" width="100" height="20">
+                <expression><![CDATA[((com.nyx.jasper.YearGaugeScriptlet)$P{REPORT_SCRIPTLET}).getEraLabel()]]></expression>
+            </element>
+
+            <!-- ── Meter chart – dial pointing to the car's year ── -->
+            <element kind="chart" chartType="meter"
+                     x="390" y="0" width="165" height="125">
+                <chart isShowLegend="false">
+                    <chartTitle/>
+                    <chartSubtitle/>
+                    <chartLegend/>
+                </chart>
+                <dataset>
+                    <valueDataset>
+                        <!--
+                            beforeDetailEval() already ran, so getYearValue()
+                            returns the current row's year as a Double.
+                        -->
+                        <valueExpression><![CDATA[((com.nyx.jasper.YearGaugeScriptlet)$P{REPORT_SCRIPTLET}).getYearValue()]]></valueExpression>
+                    </valueDataset>
+                </dataset>
+                <plot>
+                    <meterPlot units="yr" tickInterval="20.0" meterShape="dial">
+                        <!-- Full scale: GAUGE_MIN_YEAR → GAUGE_MAX_YEAR -->
+                        <dataRange>
+                            <lowExpression><![CDATA[((com.nyx.jasper.YearGaugeScriptlet)$P{REPORT_SCRIPTLET}).getMinYear()]]></lowExpression>
+                            <highExpression><![CDATA[((com.nyx.jasper.YearGaugeScriptlet)$P{REPORT_SCRIPTLET}).getMaxYear()]]></highExpression>
+                        </dataRange>
+                        <valueDisplay color="#000000" mask="####"/>
+                        <!-- Red zone: Classic -->
+                        <meterInterval label="Classic" color="#CC2200" alpha="0.4">
+                            <dataRange>
+                                <lowExpression><![CDATA[((com.nyx.jasper.YearGaugeScriptlet)$P{REPORT_SCRIPTLET}).getMinYear()]]></lowExpression>
+                                <highExpression><![CDATA[1980.0]]></highExpression>
+                            </dataRange>
+                        </meterInterval>
+                        <!-- Amber zone: Modern -->
+                        <meterInterval label="Modern" color="#CC8800" alpha="0.4">
+                            <dataRange>
+                                <lowExpression><![CDATA[1980.0]]></lowExpression>
+                                <highExpression><![CDATA[2000.0]]></highExpression>
+                            </dataRange>
+                        </meterInterval>
+                        <!-- Green zone: Contemporary / Recent -->
+                        <meterInterval label="Recent" color="#448800" alpha="0.4">
+                            <dataRange>
+                                <lowExpression><![CDATA[2000.0]]></lowExpression>
+                                <highExpression><![CDATA[((com.nyx.jasper.YearGaugeScriptlet)$P{REPORT_SCRIPTLET}).getMaxYear()]]></highExpression>
+                            </dataRange>
+                        </meterInterval>
+                    </meterPlot>
+                </plot>
+            </element>
+
+        </band>
+    </detail>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- PAGE FOOTER – page number                                           -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <pageFooter height="20" splitType="Stretch">
+        <element kind="textField" uuid="pf1" x="230" y="0" width="100" height="20"
+                 hTextAlign="Center">
+            <expression><![CDATA["Page " + $V{PAGE_NUMBER}]]></expression>
+        </element>
+    </pageFooter>
+
+</jasperReport>
