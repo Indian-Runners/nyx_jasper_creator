@@ -1,5 +1,8 @@
 # Nyx Jasper Creator
 
+![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Indian-Runners/nyx_jasper_creator/badges/coverage.json&style=flat-square)
+![CI](https://img.shields.io/github/actions/workflow/status/Indian-Runners/nyx_jasper_creator/ci-tests.yml?style=flat-square&label=tests)
+
 A Maven-based Java application that connects to ActiveMQ and listens to a specific queue for message processing.
 
 ## Features
@@ -46,10 +49,7 @@ nyx_jasper_creator/
 │   │   │       └── JsonDataSourceHelper.java     # JSON datasource helper
 │   │   └── resources/
 │   │       ├── application.properties            # Application configuration
-│   │       ├── logback.xml                       # Logging configuration
-│   │       └── templates/
-│   │           ├── report_template.jrxml         # Sample JRXML template
-│   │           └── json_datasource_report.jrxml  # JSON datasource example
+│   │       └── logback.xml                       # Logging configuration
 │   └── test/
 │       └── java/
 ├── pom.xml                                       # Maven configuration
@@ -153,7 +153,7 @@ The application listens to the configured queue for JSON messages that trigger r
 
 ```json
 {
-  "template": "templates/report_template.jrxml",
+  "template": "./jasperdef/<login>/report.jrxml",
   "parameters": {
     "REPORT_TITLE": "Sample Report",
     "CUSTOMER_NAME": "John Doe",
@@ -248,7 +248,21 @@ docker run -d --name activemq \
 
 Access the ActiveMQ Web Console at: http://localhost:8161 (use your configured credentials)
 
-## Testing the Application
+## Tests
+
+```bash
+mvn -B -ntp test     # 98 tests
+mvn -B -ntp verify   # the same, plus the JaCoCo gate
+```
+
+The suite runs against real collaborators where it can: a real `HttpServer` on the loopback for the
+JSON datasource and for the REST endpoint, real JRXML templates compiled by JasperReports, and H2 as
+the JDBC source. Coverage is measured by JaCoCo and gated at **90 %** of the instructions (measured on
+2026-11-11: **92,58 %**, 2 856 of 3 085; branches 78,21 %). `mvn verify` writes
+`target/site/jacoco/jacoco.csv`, which is the file to read for a per-class figure. Raise the floor as
+tests land, never lower it.
+
+## Testing the Application by hand
 
 You can send test messages to the queue using the ActiveMQ Web Console or using a simple producer:
 
@@ -260,7 +274,7 @@ You can send test messages to the queue using the ActiveMQ Web Console or using 
 **Example test message:**
 ```json
 {
-  "template": "templates/report_template.jrxml",
+  "template": "./jasperdef/<login>/report.jrxml",
   "parameters": {
     "REPORT_TITLE": "Test Report",
     "CUSTOMER_NAME": "Test User"
@@ -281,7 +295,7 @@ To create reports that iterate over dynamic data from external APIs, include a `
 **Example message with JSON datasource:**
 ```json
 {
-  "template": "templates/json_datasource_report.jrxml",
+  "template": "./jasperdef/<login>/report.jrxml",
   "parameters": {
     "REPORT_TITLE": "Product Inventory Report"
   },
@@ -314,7 +328,7 @@ To create reports that iterate over dynamic data from external APIs, include a `
 </field>
 ```
 
-See [json_datasource_report.jrxml](src/main/resources/templates/json_datasource_report.jrxml) for a complete example and [sample_message_with_datasource.json](sample_message_with_datasource.json) for a working message.
+See [sample_message_with_datasource.json](sample_message_with_datasource.json) for a working message. The template itself is the one uploaded from the console under `jasperdef/<login>/`; it must be exported from Jaspersoft Studio 7 (see [TEMPLATE_GUIDE.md](TEMPLATE_GUIDE.md)).
 
 ## Using the REST API
 
@@ -326,7 +340,7 @@ The application provides a REST API as an alternative to the ActiveMQ queue for 
 curl -X POST http://localhost:8080/api/v1/generate-report \
   -H "Content-Type: application/json" \
   -d '{
-    "template": "templates/report_template.jrxml",
+    "template": "./jasperdef/<login>/report.jrxml",
     "parameters": {
       "REPORT_TITLE": "Test Report",
       "CUSTOMER_NAME": "Jane Smith"
@@ -416,3 +430,47 @@ docker pull yourname/nyx-jasper-creator:v1.0.0
 
 See LICENSE file for details.
 A jasper report creator listening to ActiveMQ
+
+## LOGS
+
+The worker logs to stdout (so `docker logs`) and to a rolling file under `logs/` (see
+`src/main/resources/logback.xml`). Credentials never reach either: the datasource URL is passed
+through `LogSafe.url()` before it is logged, which masks `token`, `password`, `passwd`, `secret`,
+`key` and `apikey`.
+
+At startup:
+
+```
+==============================
+Starting: Nyx Jasper Creator
+Module:   1.0.22
+==============================
+```
+
+On a generation: `Generating report from message data`, `Creating JSON datasource from URL:
+https://…/datasource/my_ds2?token=***&flat=true`, then `Report generated successfully:
+reports/x.pdf (812 ms)` — the duration is there to tell a slow datasource from a slow template.
+
+## TESTS
+
+`mvn verify` compiles, runs the JUnit suite under JaCoCo, writes `target/site/jacoco/` and **fails
+under the coverage floor in `pom.xml`** (90 % of lines; measured 91,9 % over 788 lines, 98 tests).
+The floor is the level actually measured — raise it as tests land, never lower it.
+
+```
+mvn verify                                   # everything the CI runs
+mvn test -Dtest=JasperReportGeneratorTest     # one class while working
+```
+
+What the suite holds, and why: the template is compiled once per template (a `.jrxml` that does not
+compile must fail loudly, not produce an empty PDF); the report path is normalised (`balance.PDF`
+must not become `balance.pdf.pdf`); a datasource that cannot be reached falls back to an empty one
+instead of failing the export; the JDBC path is filled for real through H2; a message whose body was
+read is always acknowledged (a malformed payload would otherwise be redelivered forever); a dead
+producer raises the error counter and asks the supervisor to reconnect; an upload lands under
+`jasperdef/<login>/` and a name that tries to walk out of that folder does not.
+
+No template ships in the jar: the two examples that used to live in `src/main/resources/templates/`
+were JasperReports 6 files, and JasperReports 7 refuses them (`Unable to load report`). A template
+comes from Jaspersoft Studio 7 and reaches the worker through the upload queue — see
+[TEMPLATE_GUIDE.md](TEMPLATE_GUIDE.md).

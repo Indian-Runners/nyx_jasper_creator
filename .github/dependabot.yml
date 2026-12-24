@@ -1,0 +1,24 @@
+# Dependabot opened one pull request per dependency, and every merge invalidated
+# the others: two lockfiles (package-lock.json and yarn.lock) are touched by each
+# one, so nine pull requests became nine conflicts. Group by update type instead.
+version: 2
+updates:
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      maven-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    groups:
+      github-actions:
+        patterns:
+          - "*"
