@@ -12,6 +12,7 @@ import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -57,6 +58,44 @@ public class ReportGeneratorManagerTest {
         manager.generateReport(message(template, "second"));
 
         assertEquals(1, manager.getCacheSize());
+    }
+
+    @Test
+    public void aTemplateModifiedOnDiskIsRecompiled() throws Exception {
+        template = copyTemplate("simple.jrxml");
+        ReportGeneratorManager manager = new ReportGeneratorManager(folder.getRoot().getAbsolutePath());
+        manager.generateReport(message(template, "before"));
+        JasperReportGenerator before = manager.getCachedGenerator(template);
+
+        File templateFile = new File(template);
+        assertTrue(templateFile.setLastModified(templateFile.lastModified() + 2000L));
+
+        String path = manager.generateReport(message(template, "after"));
+        JasperReportGenerator after = manager.getCachedGenerator(template);
+
+        assertNotSame("the template is recompiled after its date changed", before, after);
+        assertEquals(1, manager.getCacheSize());
+        assertTrue(new File(path).exists());
+    }
+
+    @Test
+    public void anInvalidUpdatedTemplateFailsWithoutLosingThePreviousGenerator() throws Exception {
+        template = copyTemplate("simple.jrxml");
+        ReportGeneratorManager manager = new ReportGeneratorManager(folder.getRoot().getAbsolutePath());
+        manager.generateReport(message(template, "before"));
+        JasperReportGenerator before = manager.getCachedGenerator(template);
+
+        File templateFile = new File(template);
+        Files.writeString(templateFile.toPath(), "<jasperReport></jasperReport>");
+        templateFile.setLastModified(templateFile.lastModified() + 2000L);
+
+        try {
+            manager.generateReport(message(template, "broken"));
+            fail("an invalid updated template must not be generated");
+        } catch (RuntimeException e) {
+            assertTrue(e.getMessage().contains("Failed to compile template"));
+        }
+        assertSame(before, manager.getCachedGenerator(template));
     }
 
     @Test

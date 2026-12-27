@@ -8,6 +8,7 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.attribute.FileTime;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -27,6 +28,8 @@ public class JasperReportGenerator {
     private final String jrxmlPath;
     private final String outputDirectory;
     private JasperReport jasperReport;
+    private FileTime compiledLastModified;
+    private long compiledSize = -1L;
 
     /**
      * Create a JasperReportGenerator
@@ -63,14 +66,44 @@ public class JasperReportGenerator {
             if (jrxmlStream != null) {
                 logger.info("Loading JRXML from classpath: {}", jrxmlPath);
                 jasperReport = JasperCompileManager.compileReport(jrxmlStream);
+                compiledLastModified = null;
+                compiledSize = -1L;
             } else {
                 throw new FileNotFoundException("JRXML template not found: " + jrxmlPath);
             }
         } else {
+            Path templatePath = jrxmlFile.toPath();
+            FileTime lastModified = Files.getLastModifiedTime(templatePath);
+            long size = Files.size(templatePath);
             jasperReport = JasperCompileManager.compileReport(jrxmlPath);
+            compiledLastModified = lastModified;
+            compiledSize = size;
         }
         
         logger.info("JRXML template compiled successfully");
+    }
+
+    /**
+     * Check whether the template file changed since the last compilation.
+     * Uses the file modification time and size; classpath templates are never
+     * considered changed.
+     */
+    public boolean isSourceChanged() {
+        File jrxmlFile = new File(jrxmlPath);
+        if (!jrxmlFile.exists()) {
+            return compiledLastModified != null;
+        }
+        if (compiledLastModified == null) {
+            return true;
+        }
+        try {
+            Path templatePath = jrxmlFile.toPath();
+            return !compiledLastModified.equals(Files.getLastModifiedTime(templatePath))
+                    || compiledSize != Files.size(templatePath);
+        } catch (IOException e) {
+            logger.warn("Unable to check template metadata for {}: {}", jrxmlPath, e.getMessage());
+            return false;
+        }
     }
 
     /**

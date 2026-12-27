@@ -10,6 +10,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.nio.file.attribute.FileTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -133,6 +134,24 @@ public class JasperReportGeneratorTest {
             // Jackson report loader); what matters is that no generator comes out of it
             assertNotNull("the failure carries a message", e.getMessage());
         }
+    }
+
+    @Test
+    public void sourceChangeDetectionTracksModificationTimeAndSize() throws Exception {
+        JasperReportGenerator generator = new JasperReportGenerator(template, folder.getRoot().getAbsolutePath());
+        assertFalse(generator.isSourceChanged());
+
+        java.nio.file.Path path = Paths.get(template);
+        FileTime originalTime = Files.getLastModifiedTime(path);
+        Files.writeString(path, Files.readString(path) + "\n");
+        Files.setLastModifiedTime(path, originalTime);
+        assertTrue("a same-date size change is detected", generator.isSourceChanged());
+
+        generator.reloadTemplate();
+        assertFalse(generator.isSourceChanged());
+
+        Files.setLastModifiedTime(path, FileTime.fromMillis(originalTime.toMillis() + 2000L));
+        assertTrue("a newer modification date is detected", generator.isSourceChanged());
     }
 
     @Test

@@ -90,23 +90,39 @@ public class ReportGeneratorManager {
     }
 
     /**
-     * Get or create a JasperReportGenerator for the specified template
-     * Generators are cached for performance
+     * Get or create a JasperReportGenerator for the specified template.
+     * Generators are cached for performance and recompiled automatically when
+     * the JRXML file has been modified on disk (last modified time or size).
      * 
      * @param templatePath Path to the JRXML template
      * @return A JasperReportGenerator for the template
      * @throws JRException if template compilation fails
      */
     private JasperReportGenerator getOrCreateGenerator(String templatePath) throws JRException {
-        return generatorCache.computeIfAbsent(templatePath, path -> {
+        return generatorCache.compute(templatePath, (path, current) -> {
+            if (current != null && !current.isSourceChanged()) {
+                return current;
+            }
             try {
-                logger.info("Creating new JasperReportGenerator for template: {}", path);
+                if (current == null) {
+                    logger.info("Creating new JasperReportGenerator for template: {}", path);
+                } else {
+                    logger.info("Template changed on disk, recompiling: {}", path);
+                }
                 return new JasperReportGenerator(path, outputDirectory);
             } catch (JRException | IOException e) {
                 logger.error("Failed to create JasperReportGenerator for template: {}", path, e);
                 throw new RuntimeException("Failed to compile template: " + path, e);
             }
         });
+    }
+
+    /**
+     * Return the cached generator for a template, if any.
+     * Package-private for tests.
+     */
+    JasperReportGenerator getCachedGenerator(String templatePath) {
+        return generatorCache.get(templatePath);
     }
 
     /**

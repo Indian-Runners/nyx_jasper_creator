@@ -13,7 +13,7 @@ A Maven-based Java application that connects to ActiveMQ and listens to a specif
 - **Dynamically generates JasperReports PDF based on incoming messages**
 - **Template path and parameters specified in JSON messages**
 - **JSON datasource support: fetch data from URLs for dynamic reports**
-- **Caches compiled report templates for optimal performance**
+- **Caches compiled report templates and recompiles them automatically when the JRXML file changes on disk**
 - **Publishes periodic status updates to a topic (every 5 seconds)**
 - **Tracks message statistics (sent, received, errors)**
 - **JSON-formatted status messages with module health information**
@@ -251,7 +251,7 @@ Access the ActiveMQ Web Console at: http://localhost:8161 (use your configured c
 ## Tests
 
 ```bash
-mvn -B -ntp test     # 98 tests
+mvn -B -ntp test     # 101 tests
 mvn -B -ntp verify   # the same, plus the JaCoCo gate
 ```
 
@@ -443,7 +443,7 @@ At startup:
 ```
 ==============================
 Starting: Nyx Jasper Creator
-Module:   1.0.22
+Module:   1.0.23
 ==============================
 ```
 
@@ -454,7 +454,7 @@ reports/x.pdf (812 ms)` — the duration is there to tell a slow datasource from
 ## TESTS
 
 `mvn verify` compiles, runs the JUnit suite under JaCoCo, writes `target/site/jacoco/` and **fails
-under the coverage floor in `pom.xml`** (90 % of lines; measured 91,9 % over 788 lines, 98 tests).
+under the coverage floor in `pom.xml`** (90 % of lines; measured 91,3 % over 811 lines, 101 tests).
 The floor is the level actually measured — raise it as tests land, never lower it.
 
 ```
