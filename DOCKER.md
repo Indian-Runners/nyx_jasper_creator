@@ -21,7 +21,7 @@ docker run -d \
   -e ACTIVEMQ_PASSWORD=admin \
   -e ACTIVEMQ_QUEUE_NAME=nyx.jasper.queue \
   -e ACTIVEMQ_UPLOAD_QUEUE_NAME=JASPER_UPLOAD \
-  -e ACTIVEMQ_STATUS_TOPIC=RPN_MODULE_INFO \
+  -e ACTIVEMQ_STATUS_TOPIC=NYX_MODULE_INFO \
   -e REST_API_ENABLED=true \
   -e REST_API_PORT=8080 \
   -v $(pwd)/reports:/app/reports \
@@ -67,7 +67,7 @@ All configuration can be set via environment variables:
 | `ACTIVEMQ_PASSWORD` | `admin` | ActiveMQ password |
 | `ACTIVEMQ_QUEUE_NAME` | `nyx.jasper.queue` | Queue name for report generation requests |
 | `ACTIVEMQ_UPLOAD_QUEUE_NAME` | `JASPER_UPLOAD` | Queue name for template uploads |
-| `ACTIVEMQ_STATUS_TOPIC` | `RPN_MODULE_INFO` | Topic for status messages |
+| `ACTIVEMQ_STATUS_TOPIC` | `NYX_MODULE_INFO` | Topic for status messages |
 | `STATUS_INTERVAL_SECONDS` | `5` | Interval for status updates in seconds |
 | `MODULE_NAME` | `NYX_Jasper_Creator` | Module name |
 | `MODULE_VERSION` | `1.0.0` | Module version |

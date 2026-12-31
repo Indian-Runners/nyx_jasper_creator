@@ -17,7 +17,7 @@ import java.util.Properties;
  * exiting, recreating the session, consumers and status publisher.
  */
 public class Application {
-    public static final String Version = "1.0.25";
+    public static final String Version = "1.0.26";
 
     private static final Logger logger = LoggerFactory.getLogger(Application.class);
     private static final long RECONNECT_DELAY_MS = 5000L;
@@ -109,7 +109,7 @@ public class Application {
 
         String queueName = config.getProperty("activemq.queue.name", "nyx.jasper.queue");
         String uploadQueueName = config.getProperty("activemq.upload.queue.name", "JASPER_UPLOAD");
-        String statusTopicName = config.getProperty("activemq.status.topic", "RPN_MODULE_INFO");
+        String statusTopicName = config.getProperty("activemq.status.topic", "NYX_MODULE_INFO");
         int statusIntervalSeconds = Integer.parseInt(config.getProperty("status.interval.seconds", "5"));
         String moduleName = config.getProperty("module.name", "nyx_jasper_creator");
         String clientId = config.getProperty("activemq.client.id", moduleName).trim();

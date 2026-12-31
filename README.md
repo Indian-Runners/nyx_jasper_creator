@@ -87,7 +87,7 @@ activemq.upload.queue.name=JASPER_UPLOAD
 activemq.client.id=NYX_Jasper_Creator
 
 # Status Topic Configuration
-activemq.status.topic=RPN_MODULE_INFO
+activemq.status.topic=NYX_MODULE_INFO
 status.interval.seconds=5
 
 # Module Information
@@ -105,7 +105,7 @@ export ACTIVEMQ_USERNAME=admin
 export ACTIVEMQ_PASSWORD=admin
 export ACTIVEMQ_QUEUE_NAME=nyx.jasper.queue
 export ACTIVEMQ_UPLOAD_QUEUE_NAME=JASPER_UPLOAD
-export ACTIVEMQ_STATUS_TOPIC=RPN_MODULE_INFO
+export ACTIVEMQ_STATUS_TOPIC=NYX_MODULE_INFO
 export ACTIVEMQ_CLIENT_ID=NYX_Jasper_Creator
 export STATUS_INTERVAL_SECONDS=5
 export MODULE_NAME=NYX_Jasper_Creator
@@ -135,7 +135,7 @@ The application publishes status messages every 5 seconds to the configured topi
     "/queue/nyx.jasper.queue": 2
   },
   "sent": {
-    "/topic/RPN_MODULE_INFO": 60
+    "/topic/NYX_MODULE_INFO": 60
   },
   "reportsGenerated": 2,
   "reportsFailed": 0,

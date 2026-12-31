@@ -7,7 +7,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The status published on `RPN_MODULE_INFO`: what the console reads to draw a module tile.
+ * The status published on `NYX_MODULE_INFO`: what the console reads to draw a module tile.
  *
  * The two maps are the traffic counters — one per queue listened to, one per topic published to —
  * and they are keyed by destination name, so the console can show where a module is busy.
@@ -83,13 +83,13 @@ public class StatusMessageTest {
         status.incrementReceived("/queue/nyx.jasper.queue");
         status.incrementReceived("/queue/nyx.jasper.queue");
         status.incrementReceived("/queue/JASPER_UPLOAD");
-        status.incrementSent("RPN_MODULE_INFO");
+        status.incrementSent("NYX_MODULE_INFO");
         status.incrementMessages();
         status.incrementMessages();
 
         assertEquals(2, status.getReceived().get("/queue/nyx.jasper.queue").intValue());
         assertEquals(1, status.getReceived().get("/queue/JASPER_UPLOAD").intValue());
-        assertEquals(1, status.getSent().get("RPN_MODULE_INFO").intValue());
+        assertEquals(1, status.getSent().get("NYX_MODULE_INFO").intValue());
         assertEquals(2, status.getMessages());
         assertEquals(2, status.getReceived().size());
     }

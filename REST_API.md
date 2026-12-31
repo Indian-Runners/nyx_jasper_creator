@@ -113,7 +113,7 @@ Get current application status and statistics.
     "/queue/JASPER_UPLOAD": 3
   },
   "sent": {
-    "/topic/RPN_MODULE_INFO": 125
+    "/topic/NYX_MODULE_INFO": 125
   },
   "amqclientversion": "2.0.3",
   "starttimets": 1715943020.888352,
