@@ -137,6 +137,13 @@ The application publishes status messages every 5 seconds to the configured topi
   "sent": {
     "/topic/RPN_MODULE_INFO": 60
   },
+  "reportsGenerated": 2,
+  "reportsFailed": 0,
+  "reportsByTemplate": {
+    "./jasperdef/<login>/report.jrxml": 2
+  },
+  "lastReportDurationMs": 345,
+  "lastReportTemplate": "./jasperdef/<login>/report.jrxml",
   "amqclientversion": "2.0.3",
   "starttimets": 1777640020.888352,
   "starttime": "2026-05-01 14:53:40.888352",

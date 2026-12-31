@@ -115,12 +115,18 @@ public class RestApiServerTest {
     public void theStatusEndpointReturnsTheStatusMessage() throws Exception {
         StatusMessage status = connected();
         status.setMessages(7);
+        status.recordReportGenerated("/templates/a.jrxml", 25L);
+        status.recordReportFailed("/templates/b.jrxml");
         start(mock(ReportGeneratorManager.class), status);
 
         HttpResponse<String> response = get("/api/v1/status");
 
         assertEquals(200, response.statusCode());
         assertTrue(response.body().contains("\"messages\":7"));
+        assertTrue(response.body().contains("\"reportsGenerated\":1"));
+        assertTrue(response.body().contains("\"reportsFailed\":1"));
+        assertTrue(response.body().contains("\"lastReportDurationMs\":25"));
+        assertTrue(response.body().contains("/templates/a.jrxml"));
         assertTrue(response.body().contains("NYX_Jasper_Creator"));
     }
 
@@ -139,6 +145,10 @@ public class RestApiServerTest {
         assertTrue(response.body().contains("api.pdf"));
         assertTrue("the report exists on disk", new File(folder.getRoot(), "api.pdf").exists());
         assertEquals(1, status.getMessages());
+        assertEquals(1, status.getReportsGenerated());
+        assertEquals(0, status.getReportsFailed());
+        assertEquals(1, status.getReportsByTemplate().get(template).intValue());
+        assertTrue(status.getLastReportDurationMs() >= 0L);
     }
 
     @Test
@@ -151,6 +161,7 @@ public class RestApiServerTest {
         assertEquals(400, response.statusCode());
         assertTrue(response.body().contains("Request body is required"));
         assertTrue("the message explains the two parameter formats", response.body().contains("array"));
+        assertEquals(1, status.getReportsFailed());
     }
 
     @Test
@@ -163,6 +174,7 @@ public class RestApiServerTest {
         assertEquals(400, response.statusCode());
         assertTrue(response.body().contains("Field 'template' is required"));
         assertEquals(1, status.getInternalerrors());
+        assertEquals(1, status.getReportsFailed());
     }
 
     @Test
@@ -175,6 +187,7 @@ public class RestApiServerTest {
         assertEquals(400, response.statusCode());
         assertTrue(response.body().contains("Invalid JSON"));
         assertEquals(1, status.getInternalerrors());
+        assertEquals(1, status.getReportsFailed());
     }
 
     @Test
@@ -189,6 +202,8 @@ public class RestApiServerTest {
         assertEquals(500, response.statusCode());
         assertTrue(response.body().contains("template gone"));
         assertEquals(1, status.getInternalerrors());
+        assertEquals(1, status.getReportsFailed());
+        assertEquals("t.jrxml", status.getLastReportTemplate());
     }
 
     @Test
@@ -204,6 +219,7 @@ public class RestApiServerTest {
         assertEquals(500, response.statusCode());
         assertTrue(response.body().contains("was not created"));
         assertEquals(1, status.getInternalerrors());
+        assertEquals(1, status.getReportsFailed());
     }
 
     @Test(expected = RuntimeException.class)

@@ -60,6 +60,11 @@ public class QueueMessageListenerTest {
         assertEquals(1, status.getMessages());
         assertEquals(1, status.getReceived().get("/queue/nyx.jasper.queue").intValue());
         assertEquals(0, status.getInternalerrors());
+        assertEquals(1, status.getReportsGenerated());
+        assertEquals(0, status.getReportsFailed());
+        assertEquals(1, status.getReportsByTemplate().get("./jasperdef/amarchand/UserUsage.jrxml").intValue());
+        assertEquals("./jasperdef/amarchand/UserUsage.jrxml", status.getLastReportTemplate());
+        assertTrue(status.getLastReportDurationMs() >= 0L);
     }
 
     @Test
@@ -111,6 +116,9 @@ public class QueueMessageListenerTest {
         verify(manager, never()).generateReport(any(MessageData.class));
         verify(message).acknowledge();
         assertEquals(1, status.getInternalerrors());
+        assertEquals(0, status.getReportsGenerated());
+        assertEquals(1, status.getReportsFailed());
+        assertEquals("unknown", status.getLastReportTemplate());
     }
 
     @Test
@@ -121,6 +129,10 @@ public class QueueMessageListenerTest {
         listener().onMessage(message);
 
         assertEquals(1, status.getInternalerrors());
+        assertEquals(0, status.getReportsGenerated());
+        assertEquals(1, status.getReportsFailed());
+        assertEquals("t.jrxml", status.getLastReportTemplate());
+        assertTrue(status.getReportsByTemplate().isEmpty());
         verify(message).acknowledge();
     }
 
@@ -131,6 +143,8 @@ public class QueueMessageListenerTest {
         listener().onMessage(message);
 
         assertEquals(1, status.getInternalerrors());
+        assertEquals(1, status.getReportsFailed());
+        assertEquals("unknown", status.getLastReportTemplate());
         verify(message).acknowledge();
     }
 

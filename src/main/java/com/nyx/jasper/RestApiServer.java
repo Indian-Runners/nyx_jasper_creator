@@ -70,6 +70,7 @@ public class RestApiServer {
      * Handle report generation request
      */
     private void handleReportGeneration(Context ctx) {
+        String templatePath = null;
         try {
             // Parse the JSON request body
             String requestBody = ctx.body();
@@ -79,6 +80,7 @@ public class RestApiServer {
                     "error", "Request body is required",
                     "message", "Please provide a JSON message with template and parameters. Parameters can be object {\"key\":\"value\"} or array [{\"name\":\"key\",\"value\":\"val\"}]"
                 ));
+                statusMessage.recordReportFailed(templatePath);
                 return;
             }
 
@@ -87,18 +89,21 @@ public class RestApiServer {
 
             // Parse the message data
             MessageData messageData = objectMapper.readValue(requestBody, MessageData.class);
+            templatePath = messageData.getTemplatePath();
 
             // Validate required fields
-            if (messageData.getTemplatePath() == null || messageData.getTemplatePath().trim().isEmpty()) {
+            if (templatePath == null || templatePath.trim().isEmpty()) {
                 ctx.status(400).json(java.util.Map.of(
                     "error", "Missing required field",
                     "message", "Field 'template' is required"
                 ));
+                statusMessage.recordReportFailed(templatePath);
                 statusMessage.setInternalerrors(statusMessage.getInternalerrors() + 1);
                 return;
             }
 
             // Generate the report
+            long startedAt = System.currentTimeMillis();
             String reportPath = reportGeneratorManager.generateReport(messageData);
 
             // Verify the report file exists
@@ -109,11 +114,13 @@ public class RestApiServer {
                     "error", "Report generation failed",
                     "message", "Report file was not created at expected path: " + reportPath
                 ));
+                statusMessage.recordReportFailed(templatePath);
                 statusMessage.setInternalerrors(statusMessage.getInternalerrors() + 1);
                 return;
             }
 
             // Update statistics
+            statusMessage.recordReportGenerated(templatePath, System.currentTimeMillis() - startedAt);
             statusMessage.incrementMessages();
 
             // Return success response
@@ -121,7 +128,7 @@ public class RestApiServer {
                 "success", true,
                 "message", "Report generated successfully",
                 "reportPath", reportPath != null ? reportPath : "unknown",
-                "template", messageData.getTemplatePath() != null ? messageData.getTemplatePath() : "unknown"
+                "template", templatePath != null ? templatePath : "unknown"
             ));
 
             logger.info("Report generated successfully via REST API: {}", reportPath);
@@ -134,6 +141,7 @@ public class RestApiServer {
                 "error", "Invalid JSON",
                 "message", e.getMessage() != null ? e.getMessage() : "Failed to parse JSON request"
             ));
+            statusMessage.recordReportFailed(templatePath);
             statusMessage.setInternalerrors(statusMessage.getInternalerrors() + 1);
             
         } catch (Exception e) {
@@ -142,6 +150,7 @@ public class RestApiServer {
                 "error", "Report generation failed",
                 "message", e.getMessage() != null ? e.getMessage() : "An error occurred during report generation"
             ));
+            statusMessage.recordReportFailed(templatePath);
             statusMessage.setInternalerrors(statusMessage.getInternalerrors() + 1);
         }
     }

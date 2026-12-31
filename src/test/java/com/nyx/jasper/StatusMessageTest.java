@@ -33,6 +33,13 @@ public class StatusMessageTest {
         status.setStarttime("2026-11-10 20:00:00");
         status.setConnections(6);
         status.setIcon("report");
+        status.setReportsGenerated(7);
+        status.setReportsFailed(8);
+        status.setLastReportDurationMs(1234L);
+        status.setLastReportTemplate("/templates/report.jrxml");
+        java.util.Map<String, Integer> reportsByTemplate = new java.util.HashMap<>();
+        reportsByTemplate.put("/templates/report.jrxml", 7);
+        status.setReportsByTemplate(reportsByTemplate);
 
         assertEquals("none", status.getError());
         assertEquals("status", status.getType());
@@ -49,6 +56,11 @@ public class StatusMessageTest {
         assertEquals("2026-11-10 20:00:00", status.getStarttime());
         assertEquals(6, status.getConnections());
         assertEquals("report", status.getIcon());
+        assertEquals(7, status.getReportsGenerated());
+        assertEquals(8, status.getReportsFailed());
+        assertEquals(1234L, status.getLastReportDurationMs());
+        assertEquals("/templates/report.jrxml", status.getLastReportTemplate());
+        assertEquals(7, status.getReportsByTemplate().get("/templates/report.jrxml").intValue());
     }
 
     @Test
@@ -57,6 +69,10 @@ public class StatusMessageTest {
 
         assertTrue(status.getReceived().isEmpty());
         assertTrue(status.getSent().isEmpty());
+        assertTrue(status.getReportsByTemplate().isEmpty());
+        assertEquals(0, status.getReportsGenerated());
+        assertEquals(0, status.getReportsFailed());
+        assertEquals(0L, status.getLastReportDurationMs());
         assertEquals("calendar", status.getIcon());
     }
 
@@ -79,6 +95,37 @@ public class StatusMessageTest {
     }
 
     @Test
+    public void reportStatisticsAccumulateByTemplate() {
+        StatusMessage status = new StatusMessage();
+
+        status.recordReportGenerated("/templates/a.jrxml", 42L);
+        status.recordReportGenerated("/templates/a.jrxml", 10L);
+        status.recordReportGenerated("/templates/b.jrxml", -5L);
+        status.recordReportFailed(null);
+        status.recordReportFailed("   ");
+
+        assertEquals(3, status.getReportsGenerated());
+        assertEquals(2, status.getReportsFailed());
+        assertEquals(2, status.getReportsByTemplate().get("/templates/a.jrxml").intValue());
+        assertEquals(1, status.getReportsByTemplate().get("/templates/b.jrxml").intValue());
+        assertEquals("unknown", status.getLastReportTemplate());
+        assertEquals(0L, status.getLastReportDurationMs());
+    }
+
+    @Test
+    public void aFailedReportKeepsTheLastSuccessfulDuration() {
+        StatusMessage status = new StatusMessage();
+
+        status.recordReportGenerated("a.jrxml", 55L);
+        status.recordReportFailed("b.jrxml");
+
+        assertEquals(1, status.getReportsGenerated());
+        assertEquals(1, status.getReportsFailed());
+        assertEquals(55L, status.getLastReportDurationMs());
+        assertEquals("b.jrxml", status.getLastReportTemplate());
+    }
+
+    @Test
     public void theMapsCanBeReplaced() {
         StatusMessage status = new StatusMessage();
         java.util.Map<String, Integer> received = new java.util.HashMap<>();
@@ -86,9 +133,11 @@ public class StatusMessageTest {
 
         status.setReceived(received);
         status.setSent(sent);
+        status.setReportsByTemplate(null);
 
         assertSame(received, status.getReceived());
         assertSame(sent, status.getSent());
+        assertTrue(status.getReportsByTemplate().isEmpty());
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.nyx.jasper;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Status message model representing the module health status
@@ -20,6 +21,11 @@ public class StatusMessage {
     private int messages;
     private Map<String, Integer> received;
     private Map<String, Integer> sent;
+    private int reportsGenerated;
+    private int reportsFailed;
+    private Map<String, Integer> reportsByTemplate;
+    private long lastReportDurationMs;
+    private String lastReportTemplate;
     private String amqclientversion;
     private double starttimets;
     private String starttime;
@@ -29,6 +35,7 @@ public class StatusMessage {
     public StatusMessage() {
         this.received = new HashMap<>();
         this.sent = new HashMap<>();
+        this.reportsByTemplate = new ConcurrentHashMap<>();
         this.icon = "calendar";
     }
 
@@ -130,6 +137,46 @@ public class StatusMessage {
         this.sent = sent;
     }
 
+    public int getReportsGenerated() {
+        return reportsGenerated;
+    }
+
+    public void setReportsGenerated(int reportsGenerated) {
+        this.reportsGenerated = reportsGenerated;
+    }
+
+    public int getReportsFailed() {
+        return reportsFailed;
+    }
+
+    public void setReportsFailed(int reportsFailed) {
+        this.reportsFailed = reportsFailed;
+    }
+
+    public Map<String, Integer> getReportsByTemplate() {
+        return reportsByTemplate;
+    }
+
+    public void setReportsByTemplate(Map<String, Integer> reportsByTemplate) {
+        this.reportsByTemplate = reportsByTemplate != null ? reportsByTemplate : new ConcurrentHashMap<>();
+    }
+
+    public long getLastReportDurationMs() {
+        return lastReportDurationMs;
+    }
+
+    public void setLastReportDurationMs(long lastReportDurationMs) {
+        this.lastReportDurationMs = lastReportDurationMs;
+    }
+
+    public String getLastReportTemplate() {
+        return lastReportTemplate;
+    }
+
+    public void setLastReportTemplate(String lastReportTemplate) {
+        this.lastReportTemplate = lastReportTemplate;
+    }
+
     public String getAmqclientversion() {
         return amqclientversion;
     }
@@ -189,5 +236,32 @@ public class StatusMessage {
      */
     public void incrementMessages() {
         this.messages++;
+    }
+
+    /**
+     * Record a successful report generation, its duration and template.
+     */
+    public synchronized void recordReportGenerated(String template, long durationMs) {
+        this.reportsGenerated++;
+        String key = templateKey(template);
+        this.reportsByTemplate.merge(key, 1, Integer::sum);
+        this.lastReportTemplate = key;
+        this.lastReportDurationMs = Math.max(0L, durationMs);
+    }
+
+    /**
+     * Record a failed report generation attempt.
+     */
+    public synchronized void recordReportFailed(String template) {
+        this.reportsFailed++;
+        this.lastReportTemplate = templateKey(template);
+    }
+
+    private static String templateKey(String template) {
+        if (template == null) {
+            return "unknown";
+        }
+        String trimmed = template.trim();
+        return trimmed.isEmpty() ? "unknown" : trimmed;
     }
 }

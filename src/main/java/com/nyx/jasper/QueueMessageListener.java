@@ -81,24 +81,30 @@ public class QueueMessageListener implements MessageListener {
     private void processMessage(String messageText) {
         logger.info("Processing message: {}", LogSafe.url(messageText));
         
+        String templatePath = null;
         try {
             // Parse JSON message to extract template path and parameters
             MessageData messageData = objectMapper.readValue(messageText, MessageData.class);
             logger.info("Parsed message data: {}", messageData);
             
             // Validate message data
-            if (messageData.getTemplatePath() == null || messageData.getTemplatePath().isEmpty()) {
+            templatePath = messageData.getTemplatePath();
+            if (templatePath == null || templatePath.isEmpty()) {
                 logger.error("Message missing required 'template' field");
+                statusMessage.recordReportFailed(templatePath);
                 statusMessage.setInternalerrors(statusMessage.getInternalerrors() + 1);
                 return;
             }
             
             // Generate Jasper report from the message data
+            long startedAt = System.currentTimeMillis();
             String reportPath = reportGeneratorManager.generateReport(messageData);
+            statusMessage.recordReportGenerated(templatePath, System.currentTimeMillis() - startedAt);
             logger.info("Jasper report generated successfully: {}", reportPath);
             
         } catch (Exception e) {
             logger.error("Failed to process message or generate Jasper report", e);
+            statusMessage.recordReportFailed(templatePath);
             statusMessage.setInternalerrors(statusMessage.getInternalerrors() + 1);
         }
     }
