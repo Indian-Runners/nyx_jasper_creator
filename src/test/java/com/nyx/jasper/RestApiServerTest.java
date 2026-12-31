@@ -126,7 +126,8 @@ public class RestApiServerTest {
         assertTrue(response.body().contains("\"reportsGenerated\":1"));
         assertTrue(response.body().contains("\"reportsFailed\":1"));
         assertTrue(response.body().contains("\"lastReportDurationMs\":25"));
-        assertTrue(response.body().contains("/templates/a.jrxml"));
+        assertTrue(response.body().contains("templates_a_jrxml"));
+        assertTrue(response.body().contains("/templates/b.jrxml"));
         assertTrue(response.body().contains("NYX_Jasper_Creator"));
     }
 
@@ -147,7 +148,8 @@ public class RestApiServerTest {
         assertEquals(1, status.getMessages());
         assertEquals(1, status.getReportsGenerated());
         assertEquals(0, status.getReportsFailed());
-        assertEquals(1, status.getReportsByTemplate().get(template).intValue());
+        assertEquals(1, status.getReportsByTemplate().size());
+        assertEquals(1, status.getReportsByTemplate().values().iterator().next().intValue());
         assertTrue(status.getLastReportDurationMs() >= 0L);
     }
 

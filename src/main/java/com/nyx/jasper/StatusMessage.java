@@ -243,9 +243,8 @@ public class StatusMessage {
      */
     public synchronized void recordReportGenerated(String template, long durationMs) {
         this.reportsGenerated++;
-        String key = templateKey(template);
-        this.reportsByTemplate.merge(key, 1, Integer::sum);
-        this.lastReportTemplate = key;
+        this.reportsByTemplate.merge(templateStatsKey(template), 1, Integer::sum);
+        this.lastReportTemplate = templateKey(template);
         this.lastReportDurationMs = Math.max(0L, durationMs);
     }
 
@@ -263,5 +262,21 @@ public class StatusMessage {
         }
         String trimmed = template.trim();
         return trimmed.isEmpty() ? "unknown" : trimmed;
+    }
+
+    /**
+     * Build a safe Elasticsearch field name from a template path: dots and
+     * slashes in dynamic keys make the bulk indexing of the life sign fail.
+     */
+    private static String templateStatsKey(String template) {
+        String key = templateKey(template);
+        if ("unknown".equals(key)) {
+            return key;
+        }
+        while (key.startsWith("./")) {
+            key = key.substring(2);
+        }
+        key = key.replaceAll("[^A-Za-z0-9_-]+", "_").replaceAll("^_+|_+$", "");
+        return key.isEmpty() ? "unknown" : key;
     }
 }

@@ -140,7 +140,7 @@ The application publishes status messages every 5 seconds to the configured topi
   "reportsGenerated": 2,
   "reportsFailed": 0,
   "reportsByTemplate": {
-    "./jasperdef/<login>/report.jrxml": 2
+    "jasperdef_login_report_jrxml": 2
   },
   "lastReportDurationMs": 345,
   "lastReportTemplate": "./jasperdef/<login>/report.jrxml",

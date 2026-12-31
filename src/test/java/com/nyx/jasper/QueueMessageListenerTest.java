@@ -62,7 +62,7 @@ public class QueueMessageListenerTest {
         assertEquals(0, status.getInternalerrors());
         assertEquals(1, status.getReportsGenerated());
         assertEquals(0, status.getReportsFailed());
-        assertEquals(1, status.getReportsByTemplate().get("./jasperdef/amarchand/UserUsage.jrxml").intValue());
+        assertEquals(1, status.getReportsByTemplate().get("jasperdef_amarchand_UserUsage_jrxml").intValue());
         assertEquals("./jasperdef/amarchand/UserUsage.jrxml", status.getLastReportTemplate());
         assertTrue(status.getLastReportDurationMs() >= 0L);
     }

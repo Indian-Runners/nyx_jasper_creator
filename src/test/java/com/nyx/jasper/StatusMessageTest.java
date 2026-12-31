@@ -106,8 +106,8 @@ public class StatusMessageTest {
 
         assertEquals(3, status.getReportsGenerated());
         assertEquals(2, status.getReportsFailed());
-        assertEquals(2, status.getReportsByTemplate().get("/templates/a.jrxml").intValue());
-        assertEquals(1, status.getReportsByTemplate().get("/templates/b.jrxml").intValue());
+        assertEquals(2, status.getReportsByTemplate().get("templates_a_jrxml").intValue());
+        assertEquals(1, status.getReportsByTemplate().get("templates_b_jrxml").intValue());
         assertEquals("unknown", status.getLastReportTemplate());
         assertEquals(0L, status.getLastReportDurationMs());
     }
@@ -123,6 +123,19 @@ public class StatusMessageTest {
         assertEquals(1, status.getReportsFailed());
         assertEquals(55L, status.getLastReportDurationMs());
         assertEquals("b.jrxml", status.getLastReportTemplate());
+        assertEquals(1, status.getReportsByTemplate().get("a_jrxml").intValue());
+    }
+
+    @Test
+    public void templatePathsBecomeSafeStatusKeys() {
+        StatusMessage status = new StatusMessage();
+
+        status.recordReportGenerated("./jasperdef/airport_flight_baggage.jrxml", 10L);
+        status.recordReportGenerated("./jasperdef/airport_last_200_messages.jrxml", 10L);
+
+        assertEquals(1, status.getReportsByTemplate().get("jasperdef_airport_flight_baggage_jrxml").intValue());
+        assertEquals(1, status.getReportsByTemplate().get("jasperdef_airport_last_200_messages_jrxml").intValue());
+        assertEquals("./jasperdef/airport_last_200_messages.jrxml", status.getLastReportTemplate());
     }
 
     @Test
