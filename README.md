@@ -83,6 +83,9 @@ activemq.queue.name=nyx.jasper.queue
 # Upload queue for templates
 activemq.upload.queue.name=JASPER_UPLOAD
 
+# Connection name shown in ActiveMQ broker consoles
+activemq.client.id=NYX_Jasper_Creator
+
 # Status Topic Configuration
 activemq.status.topic=RPN_MODULE_INFO
 status.interval.seconds=5
@@ -103,6 +106,7 @@ export ACTIVEMQ_PASSWORD=admin
 export ACTIVEMQ_QUEUE_NAME=nyx.jasper.queue
 export ACTIVEMQ_UPLOAD_QUEUE_NAME=JASPER_UPLOAD
 export ACTIVEMQ_STATUS_TOPIC=RPN_MODULE_INFO
+export ACTIVEMQ_CLIENT_ID=NYX_Jasper_Creator
 export STATUS_INTERVAL_SECONDS=5
 export MODULE_NAME=NYX_Jasper_Creator
 export MODULE_VERSION=1.0.0

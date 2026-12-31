@@ -17,7 +17,7 @@ import java.util.Properties;
  * exiting, recreating the session, consumers and status publisher.
  */
 public class Application {
-    public static final String Version = "1.0.22";
+    public static final String Version = "1.0.24";
 
     private static final Logger logger = LoggerFactory.getLogger(Application.class);
     private static final long RECONNECT_DELAY_MS = 5000L;
@@ -112,6 +112,7 @@ public class Application {
         String statusTopicName = config.getProperty("activemq.status.topic", "RPN_MODULE_INFO");
         int statusIntervalSeconds = Integer.parseInt(config.getProperty("status.interval.seconds", "5"));
         String moduleName = config.getProperty("module.name", "nyx_jasper_creator");
+        String clientId = config.getProperty("activemq.client.id", moduleName).trim();
         int restApiPort = Integer.parseInt(config.getProperty("rest.api.port", "8080"));
         boolean restApiEnabled = Boolean.parseBoolean(config.getProperty("rest.api.enabled", "true"));
 
@@ -119,6 +120,9 @@ public class Application {
         logger.info("Listening to queue: {}", queueName);
         logger.info("Listening to upload queue: {}", uploadQueueName);
         logger.info("Publishing status to topic: {}", statusTopicName);
+        if (!clientId.isEmpty()) {
+            logger.info("Using ActiveMQ client ID: {}", clientId);
+        }
 
         ActiveMQConnectionFactory connectionFactory = new ActiveMQConnectionFactory();
         connectionFactory.setBrokerURL(brokerUrl);
@@ -126,6 +130,9 @@ public class Application {
         connectionFactory.setPassword(password);
 
         connection = connectionFactory.createConnection();
+        if (!clientId.isEmpty()) {
+            connection.setClientID(clientId);
+        }
         connection.setExceptionListener(this::handleJmsException);
         connection.start();
 
@@ -289,6 +296,7 @@ public class Application {
             "ACTIVEMQ_QUEUE_NAME",
             "ACTIVEMQ_UPLOAD_QUEUE_NAME",
             "ACTIVEMQ_STATUS_TOPIC",
+            "ACTIVEMQ_CLIENT_ID",
             "STATUS_INTERVAL_SECONDS",
             "MODULE_NAME",
             "JASPER_OUTPUT_DIRECTORY",
@@ -303,6 +311,7 @@ public class Application {
             "activemq.queue.name",
             "activemq.upload.queue.name",
             "activemq.status.topic",
+            "activemq.client.id",
             "status.interval.seconds",
             "module.name",
             "jasper.output.directory",

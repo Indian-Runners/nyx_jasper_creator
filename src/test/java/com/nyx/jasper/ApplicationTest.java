@@ -84,6 +84,7 @@ public class ApplicationTest {
             application = new Application();
             startAndCloseAfter(1500);
 
+            verify(connection).setClientID("NYX_Jasper_Creator");
             verify(connection).start();
             verify(connection).setExceptionListener(any());
             verify(session, atLeastOnce()).createConsumer(any(Destination.class));
